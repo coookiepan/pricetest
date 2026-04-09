@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地墊價格考核系統 - 25題挑戰</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #BA7517;
+            --accent-dark: #633806;
+            --error: #e74c3c;
+            --success: #27ae60;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            padding: 25px;
+            height: fit-content;
+        }
+
+        .header { text-align: center; margin-bottom: 16px; }
+        .title { font-size: 1.2rem; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
+        .subtitle { font-size: 0.85rem; color: #7f8c8d; }
+
+        .progress-wrap { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+        .progress-bg { flex: 1; height: 6px; background: #eee; border-radius: 3px; }
+        .progress-fill { height: 6px; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
+        .progress-label { font-size: 12px; color: #95a5a6; min-width: 48px; text-align: right; }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: #fff9f4;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border: 1px solid #fde8cc;
+        }
+        .score-label { font-size: 13px; color: #7f8c8d; }
+        .score-val { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
+        .score-note { font-size: 12px; color: #aaa; }
+
+        .q-card {
+            background: #fffcf5;
+            border: 2px dashed #f0c060;
+            border-radius: 15px;
+            padding: 24px 20px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .q-hint { font-size: 0.8rem; color: #aaa; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+        .q-name { font-size: 1.4rem; font-weight: bold; color: #2c3e50; margin-bottom: 14px; }
+        .q-tags { display: flex; justify-content: center; gap: 10px; }
+        .tag { padding: 5px 16px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; }
+        .tag-size { background: #ebf5fb; color: #2980b9; }
+        .tag-color { background: #fef9e7; color: #d35400; border: 1px solid #f0c060; }
+
+        .input-wrap { position: relative; margin-bottom: 14px; }
+        .dollar-sign {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #aaa;
+            pointer-events: none;
+        }
+        input[type=number] {
+            width: 100%;
+            padding: 15px 15px 15px 36px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1.6rem;
+            text-align: center;
+            background: #fafafa;
+            color: #2c3e50;
+            -moz-appearance: textfield;
+        }
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+        input[type=number]:focus { border-color: var(--accent); outline: none; background: white; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8a5510;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a5510; }
+        .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.05rem;
+            display: none;
+        }
+        .fb-ok { background: #eafaf1; color: #1e8449; border: 1px solid #a9dfbf; }
+        .fb-err { background: #fdeaea; color: #c0392b; border: 1px solid #f5b7b1; }
+
+        /* 結果畫面 */
+        .result { text-align: center; padding: 2rem 0; }
+        .result-title { font-size: 1.3rem; font-weight: bold; color: #2c3e50; margin-bottom: 8px; }
+        .result-score { font-size: 5rem; font-weight: 900; color: var(--accent); line-height: 1.1; margin: 12px 0; }
+        .result-eval { font-size: 1rem; color: #7f8c8d; margin-bottom: 28px; }
+        .btn-restart {
+            background: #2c3e50;
+            box-shadow: 0 4px 0 #1a252f;
+        }
+        .btn-restart:active { box-shadow: 0 2px 0 #1a252f; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="quiz-view">
+    <div class="header">
+        <div class="title">🏆 地墊價格考核</div>
+        <div class="subtitle">25題挑戰，答錯一題扣 4 分</div>
+    </div>
+
+    <div class="progress-wrap">
+        <div class="progress-bg">
+            <div class="progress-fill" id="pbar" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="ptext">1 / 25</div>
+    </div>
+
+    <div class="score-row">
+        <div>
+            <div class="score-label">目前得分</div>
+            <div class="score-val" id="score-disp">100</div>
+        </div>
+        <div class="score-note">每題扣 4 分</div>
+    </div>
+
+    <div class="q-card">
+        <div class="q-hint">請輸入正確價格</div>
+        <div class="q-name" id="q-name">載入中…</div>
+        <div class="q-tags">
+            <span class="tag tag-size" id="q-size">-</span>
+            <span class="tag tag-color" id="q-color">-</span>
+        </div>
+    </div>
+
+    <div class="input-wrap">
+        <span class="dollar-sign">$</span>
+        <input type="number" id="ans-input" inputmode="numeric" placeholder="輸入金額" autocomplete="off">
+    </div>
+
+    <button class="btn" id="submit-btn" onclick="handleAnswer()">確認提交</button>
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<div class="card hidden" id="result-view">
+    <div class="result">
+        <div class="result-title">測驗完成！</div>
+        <div class="result-score" id="final-score">0</div>
+        <div class="result-eval" id="final-eval"></div>
+        <button class="btn btn-restart" onclick="initGame()">重新開始</button>
+    </div>
+</div>
+
+<script>
+    const rawData = [
+        {name:"高級迎賓地墊",size:"S",colors:["R"],price:200},
+        {name:"高級迎賓地墊",size:"L",colors:["R"],price:390},
+        {name:"歡迎光臨地墊",size:"S",colors:["R"],price:170},
+        {name:"歡迎光臨地墊",size:"SL",colors:["R"],price:220},
+        {name:"歡迎光臨地墊",size:"L",colors:["R"],price:280},
+        {name:"歡迎光臨地墊",size:"LL",colors:["R"],price:420},
+        {name:"歡迎光臨地墊",size:"T",colors:["R"],price:720},
+        {name:"雅緻地墊",size:"S",colors:["H","B"],price:190},
+        {name:"雅緻地墊",size:"L",colors:["H","B"],price:360},
+        {name:"雅緻地墊",size:"LL",colors:["H","B"],price:500},
+        {name:"雅緻地墊",size:"T",colors:["H","B"],price:900},
+        {name:"Basic地墊",size:"S",colors:["H","R"],price:170},
+        {name:"Basic地墊",size:"SL",colors:["H","R"],price:220},
+        {name:"Basic地墊",size:"L",colors:["H","R"],price:280},
+        {name:"Basic地墊",size:"LL",colors:["H","R"],price:420},
+        {name:"Basic地墊",size:"X",colors:["H","R"],price:550},
+        {name:"Basic地墊",size:"T",colors:["H","R"],price:720},
+        {name:"Basic地墊",size:"3M",colors:["H","R"],price:610},
+        {name:"Basic地墊",size:"5M",colors:["H","R"],price:880},
+        {name:"Forever地墊",size:"SS",colors:["K","R"],price:140},
+        {name:"Forever地墊",size:"S",colors:["K","R"],price:170},
+        {name:"Forever地墊",size:"SL",colors:["K","R"],price:220},
+        {name:"Forever地墊",size:"L",colors:["K","R"],price:280},
+        {name:"Forever地墊",size:"M",colors:["K","R"],price:420},
+        {name:"Forever地墊",size:"X",colors:["K"],price:550},
+        {name:"Forever地墊",size:"T",colors:["K"],price:720},
+        {name:"Forever地墊",size:"3M",colors:["K"],price:610},
+        {name:"Forever地墊",size:"5M",colors:["K","R"],price:880},
+        {name:"吸塵吸水地墊",size:"SS",colors:["H","R"],price:170},
+        {name:"吸塵吸水地墊",size:"S",colors:["H","R"],price:200},
+        {name:"吸塵吸水地墊",size:"SL",colors:["H","R"],price:310},
+        {name:"吸塵吸水地墊",size:"L",colors:["H","R"],price:390},
+        {name:"吸塵吸水地墊",size:"LL",colors:["H","R"],price:530},
+        {name:"吸塵吸水地墊",size:"X",colors:["H","R"],price:690},
+        {name:"吸塵吸水地墊",size:"T",colors:["H","R"],price:940},
+        {name:"吸塵吸水地墊",size:"3M",colors:["H","R"],price:680},
+        {name:"吸塵吸水地墊",size:"4M",colors:["H","R"],price:830},
+        {name:"吸塵吸水地墊",size:"5M",colors:["H","R"],price:1050},
+        {name:"薄型吸塵吸水地墊",size:"S",colors:["H"],price:190},
+        {name:"薄型吸塵吸水地墊",size:"SL",colors:["H"],price:280},
+        {name:"薄型吸塵吸水地墊",size:"L",colors:["H"],price:360},
+        {name:"薄型吸塵吸水地墊",size:"LL",colors:["H"],price:500},
+        {name:"薄型吸塵吸水地墊",size:"T",colors:["H"],price:900},
+        {name:"薄型吸塵吸水地墊",size:"4M",colors:["H"],price:730},
+        {name:"薄型吸塵吸水地墊",size:"5M",colors:["H"],price:910},
+        {name:"豪華地墊",size:"S",colors:["R","H"],price:170},
+        {name:"豪華地墊",size:"SL",colors:["R","H"],price:220},
+        {name:"豪華地墊",size:"L",colors:["R","H"],price:280},
+        {name:"豪華地墊",size:"M",colors:["R","H"],price:420},
+        {name:"豪華地墊",size:"X",colors:["R","H"],price:550},
+        {name:"豪華地墊",size:"T",colors:["R","H"],price:720},
+        {name:"豪華地墊",size:"3M",colors:["R","H"],price:610},
+        {name:"豪華地墊",size:"5M",colors:["R","H"],price:880},
+        {name:"豪華地墊 (N2)",size:"SL",colors:["N2"],price:220},
+        {name:"豪華地墊 (N2)",size:"L",colors:["N2"],price:280},
+        {name:"強力刮砂地墊",size:"S",colors:["G","H"],price:190},
+        {name:"強力刮砂地墊",size:"SL",colors:["G","H"],price:280},
+        {name:"強力刮砂地墊",size:"L",colors:["G","H"],price:360},
+        {name:"鐵屑油污地墊",size:"S",colors:["G","H"],price:200},
+        {name:"男女辨識地墊(男)",size:"S",colors:["B"],price:170},
+        {name:"男女辨識地墊(女)",size:"S",colors:["R"],price:170}
+    ];
+
+    let state = { score: 100, idx: 0, questions: [], canSubmit: true, total: 25 };
+
+    function buildPool() {
+        let pool = [];
+        rawData.forEach(d => d.colors.forEach(c => pool.push({name:d.name, size:d.size, color:c, price:d.price})));
+        pool.sort(() => Math.random() - 0.5);
+        let result = [], lastN = "";
+        while (result.length < state.total && pool.length > 0) {
+            let fi = pool.findIndex(x => x.name !== lastN);
+            if (fi === -1) fi = 0;
+            const picked = pool.splice(fi, 1)[0];
+            result.push(picked);
+            lastN = picked.name;
+        }
+        return result;
+    }
+
+    function initGame() {
+        state = { score: 100, idx: 0, questions: buildPool(), canSubmit: true, total: 25 };
+        document.getElementById('result-view').classList.add('hidden');
+        document.getElementById('quiz-view').classList.remove('hidden');
+        showQ();
+    }
+
+    function showQ() {
+        const q = state.questions[state.idx];
+        const pct = (state.idx / state.total) * 100;
+        document.getElementById('pbar').style.width = pct + '%';
+        document.getElementById('ptext').textContent = (state.idx + 1) + ' / ' + state.total;
+        document.getElementById('score-disp').textContent = state.score;
+        document.getElementById('q-name').textContent = q.name;
+        document.getElementById('q-size').textContent = '尺寸：' + q.size;
+        document.getElementById('q-color').textContent = '顏色：' + q.color;
+        const inp = document.getElementById('ans-input');
+        inp.value = '';
+        const fb = document.getElementById('feedback');
+        fb.style.display = 'none';
+        fb.className = 'feedback';
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = false;
+        state.canSubmit = true;
+        inp.focus();
+    }
+
+    function handleAnswer() {
+        if (!state.canSubmit) return;
+        const inp = document.getElementById('ans-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        const q = state.questions[state.idx];
+        const fb = document.getElementById('feedback');
+        state.canSubmit = false;
+        document.getElementById('submit-btn').disabled = true;
+        fb.style.display = 'block';
+        if (parseInt(val) === q.price) {
+            fb.className = 'feedback fb-ok';
+            fb.textContent = '⭐ 正確！';
+            setTimeout(next, 900);
+        } else {
+            fb.className = 'feedback fb-err';
+            fb.innerHTML = '❌ 答錯了，扣 4 分&nbsp;&nbsp;正確答案：<strong>$' + q.price + '</strong>';
+            state.score -= 4;
+            document.getElementById('score-disp').textContent = state.score;
+            setTimeout(next, 2200);
+        }
+    }
+
+    function next() {
+        state.idx++;
+        if (state.idx < state.total) {
+            showQ();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-view').classList.add('hidden');
+        document.getElementById('result-view').classList.remove('hidden');
+        document.getElementById('final-score').textContent = state.score;
+        const evalList = [
+            [90, '太神了！你是價格專家！'],
+            [70, '相當熟練，再細心一點就完美了。'],
+            [50, '還需要加強，建議多背幾次。'],
+            [0,  '需要多加努力，價格記清楚才不會虧本！']
+        ];
+        const evalText = evalList.find(e => state.score >= e[0])[1];
+        document.getElementById('final-eval').textContent = evalText;
+    }
+
+    document.getElementById('ans-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') handleAnswer();
+    });
+
+    initGame();
+</script>
+
+</body>
+</html>
