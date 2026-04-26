@@ -11,17 +11,19 @@
             --accent-dark: #633806;
             --error: #e74c3c;
             --success: #27ae60;
+            --bg: #f0f2f5;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f0f2f5;
+            background-color: var(--bg);
             display: flex;
             justify-content: center;
             padding: 15px;
             min-height: 100vh;
+            color: var(--primary);
         }
 
         .card {
@@ -39,8 +41,8 @@
         .subtitle { font-size: 0.85rem; color: #7f8c8d; }
 
         .progress-wrap { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
-        .progress-bg { flex: 1; height: 6px; background: #eee; border-radius: 3px; }
-        .progress-fill { height: 6px; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
+        .progress-bg { flex: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; width: 0; }
         .progress-label { font-size: 12px; color: #95a5a6; min-width: 48px; text-align: right; }
 
         .score-row {
@@ -54,8 +56,10 @@
             border: 1px solid #fde8cc;
         }
         .score-label { font-size: 13px; color: #7f8c8d; }
-        .score-val { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
-        .score-note { font-size: 12px; color: #aaa; }
+        .score-val { font-size: 1.6rem; font-weight: bold; color: var(--accent); transition: color 0.3s; }
+        .score-val.low { color: var(--error); }
+        .score-note { font-size: 12px; color: #aaa; text-align: right; }
+        .score-streak { font-size: 12px; color: var(--success); margin-top: 2px; }
 
         .q-card {
             background: #fffcf5;
@@ -66,11 +70,12 @@
             text-align: center;
         }
         .q-hint { font-size: 0.8rem; color: #aaa; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
-        .q-name { font-size: 1.4rem; font-weight: bold; color: #2c3e50; margin-bottom: 14px; }
-        .q-tags { display: flex; justify-content: center; gap: 10px; }
-        .tag { padding: 5px 16px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; }
+        .q-name { font-size: 1.4rem; font-weight: bold; color: var(--primary); margin-bottom: 14px; word-break: keep-all; }
+        .q-tags { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .tag { padding: 5px 16px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; display: inline-flex; align-items: center; gap: 6px; }
         .tag-size { background: #ebf5fb; color: #2980b9; }
         .tag-color { background: #fef9e7; color: #d35400; border: 1px solid #f0c060; }
+        .color-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); }
 
         .input-wrap { position: relative; margin-bottom: 14px; }
         .dollar-sign {
@@ -90,11 +95,11 @@
             font-size: 1.6rem;
             text-align: center;
             background: #fafafa;
-            color: #2c3e50;
+            color: var(--primary);
             -moz-appearance: textfield;
         }
         input[type=number]::-webkit-outer-spin-button,
-        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number]:focus { border-color: var(--accent); outline: none; background: white; }
 
         .btn {
@@ -107,10 +112,10 @@
             font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 4px 0 #8a5510;
-            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 0 4px 0 var(--accent-dark);
+            transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
         }
-        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a5510; }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-dark); }
         .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
 
         .feedback {
@@ -121,19 +126,35 @@
             font-weight: bold;
             font-size: 1.05rem;
             display: none;
+            cursor: pointer;
         }
+        .feedback.show { display: block; animation: pop 0.2s ease; }
         .fb-ok { background: #eafaf1; color: #1e8449; border: 1px solid #a9dfbf; }
         .fb-err { background: #fdeaea; color: #c0392b; border: 1px solid #f5b7b1; }
+        .fb-tip { display: block; font-size: 0.75rem; color: #aaa; font-weight: normal; margin-top: 4px; }
+        @keyframes pop { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
         /* 結果畫面 */
-        .result { text-align: center; padding: 2rem 0; }
-        .result-title { font-size: 1.3rem; font-weight: bold; color: #2c3e50; margin-bottom: 8px; }
+        .result { text-align: center; padding: 1.5rem 0; }
+        .result-title { font-size: 1.3rem; font-weight: bold; color: var(--primary); margin-bottom: 8px; }
         .result-score { font-size: 5rem; font-weight: 900; color: var(--accent); line-height: 1.1; margin: 12px 0; }
-        .result-eval { font-size: 1rem; color: #7f8c8d; margin-bottom: 28px; }
-        .btn-restart {
-            background: #2c3e50;
-            box-shadow: 0 4px 0 #1a252f;
-        }
+        .result-best { font-size: 0.85rem; color: #7f8c8d; margin-bottom: 8px; }
+        .result-best strong { color: var(--accent); }
+        .result-eval { font-size: 1rem; color: #7f8c8d; margin-bottom: 20px; }
+
+        .review { text-align: left; margin: 18px 0 22px; }
+        .review-title { font-size: 0.9rem; font-weight: bold; color: var(--primary); margin-bottom: 8px; }
+        .review-empty { font-size: 0.85rem; color: var(--success); padding: 10px; background: #eafaf1; border-radius: 8px; text-align: center; }
+        .review-list { max-height: 220px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; }
+        .review-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #f4f4f4; font-size: 0.85rem; gap: 8px; }
+        .review-item:last-child { border-bottom: none; }
+        .review-q { color: var(--primary); flex: 1; min-width: 0; }
+        .review-q-meta { color: #95a5a6; font-size: 0.75rem; margin-left: 4px; }
+        .review-a { white-space: nowrap; }
+        .review-a .wrong { color: var(--error); text-decoration: line-through; margin-right: 6px; }
+        .review-a .right { color: var(--success); font-weight: bold; }
+
+        .btn-restart { background: var(--primary); box-shadow: 0 4px 0 #1a252f; }
         .btn-restart:active { box-shadow: 0 2px 0 #1a252f; }
 
         .hidden { display: none; }
@@ -141,16 +162,14 @@
 </head>
 <body>
 
-<div class="card" id="quiz-view">
+<main class="card" id="quiz-view" aria-live="polite">
     <div class="header">
         <div class="title">🏆 地墊價格考核</div>
         <div class="subtitle">25題挑戰，答錯一題扣 4 分</div>
     </div>
 
     <div class="progress-wrap">
-        <div class="progress-bg">
-            <div class="progress-fill" id="pbar" style="width:0%"></div>
-        </div>
+        <div class="progress-bg"><div class="progress-fill" id="pbar"></div></div>
         <div class="progress-label" id="ptext">1 / 25</div>
     </div>
 
@@ -159,7 +178,10 @@
             <div class="score-label">目前得分</div>
             <div class="score-val" id="score-disp">100</div>
         </div>
-        <div class="score-note">每題扣 4 分</div>
+        <div>
+            <div class="score-note">每題扣 4 分</div>
+            <div class="score-streak" id="streak-disp"></div>
+        </div>
     </div>
 
     <div class="q-card">
@@ -172,24 +194,50 @@
     </div>
 
     <div class="input-wrap">
+        <label for="ans-input" class="visually-hidden" style="position:absolute;left:-9999px;">輸入價格</label>
         <span class="dollar-sign">$</span>
-        <input type="number" id="ans-input" inputmode="numeric" placeholder="輸入金額" autocomplete="off">
+        <input type="number" id="ans-input" inputmode="numeric" min="0" placeholder="輸入金額" autocomplete="off">
     </div>
 
-    <button class="btn" id="submit-btn" onclick="handleAnswer()">確認提交</button>
-    <div class="feedback" id="feedback"></div>
-</div>
+    <button class="btn" id="submit-btn" type="button">確認提交</button>
+    <div class="feedback" id="feedback" role="status"></div>
+</main>
 
-<div class="card hidden" id="result-view">
+<section class="card hidden" id="result-view">
     <div class="result">
         <div class="result-title">測驗完成！</div>
         <div class="result-score" id="final-score">0</div>
+        <div class="result-best" id="final-best"></div>
         <div class="result-eval" id="final-eval"></div>
-        <button class="btn btn-restart" onclick="initGame()">重新開始</button>
+        <div class="review">
+            <div class="review-title">📝 錯題回顧</div>
+            <div id="review-content"></div>
+        </div>
+        <button class="btn btn-restart" id="restart-btn" type="button">重新開始</button>
     </div>
-</div>
+</section>
 
 <script>
+    'use strict';
+
+    const CONFIG = {
+        totalQuestions: 25,
+        startScore: 100,
+        penalty: 4,
+        feedbackDelayOk: 800,
+        feedbackDelayErr: 2000,
+        bestScoreKey: 'pricetest.best'
+    };
+
+    const COLOR_LABELS = {
+        R: { name: '紅', swatch: '#e74c3c' },
+        B: { name: '藍', swatch: '#3498db' },
+        H: { name: '灰', swatch: '#95a5a6' },
+        K: { name: '黑', swatch: '#2c3e50' },
+        G: { name: '綠', swatch: '#27ae60' },
+        N2: { name: 'N2', swatch: '#1f3a5f' }
+    };
+
     const rawData = [
         {name:"高級迎賓地墊",size:"S",colors:["R"],price:200},
         {name:"高級迎賓地墊",size:"L",colors:["R"],price:390},
@@ -254,98 +302,227 @@
         {name:"男女辨識地墊(女)",size:"S",colors:["R"],price:170}
     ];
 
-    let state = { score: 100, idx: 0, questions: [], canSubmit: true, total: 25 };
+    const $ = id => document.getElementById(id);
+    const els = {
+        quizView: $('quiz-view'),
+        resultView: $('result-view'),
+        pbar: $('pbar'),
+        ptext: $('ptext'),
+        scoreDisp: $('score-disp'),
+        streakDisp: $('streak-disp'),
+        qName: $('q-name'),
+        qSize: $('q-size'),
+        qColor: $('q-color'),
+        ansInput: $('ans-input'),
+        submitBtn: $('submit-btn'),
+        feedback: $('feedback'),
+        finalScore: $('final-score'),
+        finalBest: $('final-best'),
+        finalEval: $('final-eval'),
+        reviewContent: $('review-content'),
+        restartBtn: $('restart-btn')
+    };
+
+    const state = {
+        score: CONFIG.startScore,
+        idx: 0,
+        questions: [],
+        wrong: [],
+        streak: 0,
+        canSubmit: true,
+        feedbackTimer: null,
+        feedbackPending: false
+    };
+
+    // Fisher-Yates 洗牌（無偏差）
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
 
     function buildPool() {
-        let pool = [];
-        rawData.forEach(d => d.colors.forEach(c => pool.push({name:d.name, size:d.size, color:c, price:d.price})));
-        pool.sort(() => Math.random() - 0.5);
-        let result = [], lastN = "";
-        while (result.length < state.total && pool.length > 0) {
-            let fi = pool.findIndex(x => x.name !== lastN);
-            if (fi === -1) fi = 0;
-            const picked = pool.splice(fi, 1)[0];
+        const pool = [];
+        rawData.forEach(d => d.colors.forEach(c => pool.push({
+            name: d.name, size: d.size, color: c, price: d.price
+        })));
+        shuffle(pool);
+        // 避免相鄰兩題同名稱
+        const result = [];
+        let lastName = '';
+        while (result.length < CONFIG.totalQuestions && pool.length > 0) {
+            let i = pool.findIndex(x => x.name !== lastName);
+            if (i === -1) i = 0;
+            const picked = pool.splice(i, 1)[0];
             result.push(picked);
-            lastN = picked.name;
+            lastName = picked.name;
         }
         return result;
     }
 
-    function initGame() {
-        state = { score: 100, idx: 0, questions: buildPool(), canSubmit: true, total: 25 };
-        document.getElementById('result-view').classList.add('hidden');
-        document.getElementById('quiz-view').classList.remove('hidden');
-        showQ();
+    function readBestScore() {
+        try { return parseInt(localStorage.getItem(CONFIG.bestScoreKey), 10) || 0; }
+        catch (_) { return 0; }
+    }
+
+    function writeBestScore(score) {
+        try { localStorage.setItem(CONFIG.bestScoreKey, String(score)); }
+        catch (_) { /* ignore quota / privacy mode */ }
+    }
+
+    function colorTagHtml(code) {
+        const meta = COLOR_LABELS[code] || { name: code, swatch: '#bbb' };
+        return `<span class="color-dot" style="background:${meta.swatch}"></span>顏色：${meta.name}`;
+    }
+
+    function updateScoreUI() {
+        els.scoreDisp.textContent = state.score;
+        els.scoreDisp.classList.toggle('low', state.score < 60);
+        els.streakDisp.textContent = state.streak >= 3 ? `🔥 連對 ${state.streak}` : '';
     }
 
     function showQ() {
+        clearFeedbackTimer();
         const q = state.questions[state.idx];
-        const pct = (state.idx / state.total) * 100;
-        document.getElementById('pbar').style.width = pct + '%';
-        document.getElementById('ptext').textContent = (state.idx + 1) + ' / ' + state.total;
-        document.getElementById('score-disp').textContent = state.score;
-        document.getElementById('q-name').textContent = q.name;
-        document.getElementById('q-size').textContent = '尺寸：' + q.size;
-        document.getElementById('q-color').textContent = '顏色：' + q.color;
-        const inp = document.getElementById('ans-input');
-        inp.value = '';
-        const fb = document.getElementById('feedback');
-        fb.style.display = 'none';
-        fb.className = 'feedback';
-        const btn = document.getElementById('submit-btn');
-        btn.disabled = false;
+        const pct = (state.idx / CONFIG.totalQuestions) * 100;
+        els.pbar.style.width = pct + '%';
+        els.ptext.textContent = `${state.idx + 1} / ${CONFIG.totalQuestions}`;
+        updateScoreUI();
+        els.qName.textContent = q.name;
+        els.qSize.textContent = '尺寸：' + q.size;
+        els.qColor.innerHTML = colorTagHtml(q.color);
+        els.ansInput.value = '';
+        els.feedback.className = 'feedback';
+        els.feedback.textContent = '';
+        els.submitBtn.disabled = false;
         state.canSubmit = true;
-        inp.focus();
+        state.feedbackPending = false;
+        els.ansInput.focus();
+    }
+
+    function clearFeedbackTimer() {
+        if (state.feedbackTimer) {
+            clearTimeout(state.feedbackTimer);
+            state.feedbackTimer = null;
+        }
     }
 
     function handleAnswer() {
         if (!state.canSubmit) return;
-        const inp = document.getElementById('ans-input');
-        const val = inp.value.trim();
+        const val = els.ansInput.value.trim();
         if (!val) return;
+        const guess = parseInt(val, 10);
+        if (Number.isNaN(guess)) return;
+
         const q = state.questions[state.idx];
-        const fb = document.getElementById('feedback');
         state.canSubmit = false;
-        document.getElementById('submit-btn').disabled = true;
-        fb.style.display = 'block';
-        if (parseInt(val) === q.price) {
-            fb.className = 'feedback fb-ok';
-            fb.textContent = '⭐ 正確！';
-            setTimeout(next, 900);
+        state.feedbackPending = true;
+        els.submitBtn.disabled = true;
+
+        const fb = els.feedback;
+        fb.classList.add('show');
+        let delay;
+        if (guess === q.price) {
+            fb.className = 'feedback fb-ok show';
+            fb.innerHTML = '⭐ 正確！<span class="fb-tip">按 Enter 進入下一題</span>';
+            state.streak++;
+            delay = CONFIG.feedbackDelayOk;
         } else {
-            fb.className = 'feedback fb-err';
-            fb.innerHTML = '❌ 答錯了，扣 4 分&nbsp;&nbsp;正確答案：<strong>$' + q.price + '</strong>';
-            state.score -= 4;
-            document.getElementById('score-disp').textContent = state.score;
-            setTimeout(next, 2200);
+            fb.className = 'feedback fb-err show';
+            fb.innerHTML = `❌ 答錯了，扣 ${CONFIG.penalty} 分　正確答案：<strong>$${q.price}</strong>` +
+                           `<span class="fb-tip">按 Enter 進入下一題</span>`;
+            state.score = Math.max(0, state.score - CONFIG.penalty);
+            state.wrong.push({ q, guess });
+            state.streak = 0;
+            delay = CONFIG.feedbackDelayErr;
+            updateScoreUI();
         }
+        clearFeedbackTimer();
+        state.feedbackTimer = setTimeout(next, delay);
     }
 
     function next() {
+        clearFeedbackTimer();
+        state.feedbackPending = false;
         state.idx++;
-        if (state.idx < state.total) {
+        if (state.idx < CONFIG.totalQuestions) {
             showQ();
         } else {
             showResult();
         }
     }
 
+    function buildReview() {
+        if (state.wrong.length === 0) {
+            els.reviewContent.innerHTML = '<div class="review-empty">🎉 全部答對，零失誤！</div>';
+            return;
+        }
+        const items = state.wrong.map(({ q, guess }) => {
+            const meta = COLOR_LABELS[q.color] || { name: q.color };
+            return `<div class="review-item">
+                <div class="review-q">${q.name}<span class="review-q-meta">（${q.size}・${meta.name}）</span></div>
+                <div class="review-a"><span class="wrong">$${guess}</span><span class="right">$${q.price}</span></div>
+            </div>`;
+        }).join('');
+        els.reviewContent.innerHTML = `<div class="review-list">${items}</div>`;
+    }
+
     function showResult() {
-        document.getElementById('quiz-view').classList.add('hidden');
-        document.getElementById('result-view').classList.remove('hidden');
-        document.getElementById('final-score').textContent = state.score;
+        els.quizView.classList.add('hidden');
+        els.resultView.classList.remove('hidden');
+        els.finalScore.textContent = state.score;
+
+        const prevBest = readBestScore();
+        const isNewBest = state.score > prevBest;
+        if (isNewBest) writeBestScore(state.score);
+        const best = Math.max(prevBest, state.score);
+        els.finalBest.innerHTML = isNewBest
+            ? `🎊 創下個人最佳！<strong>${best}</strong> 分`
+            : `個人最佳：<strong>${best}</strong> 分`;
+
         const evalList = [
             [90, '太神了！你是價格專家！'],
             [70, '相當熟練，再細心一點就完美了。'],
             [50, '還需要加強，建議多背幾次。'],
             [0,  '需要多加努力，價格記清楚才不會虧本！']
         ];
-        const evalText = evalList.find(e => state.score >= e[0])[1];
-        document.getElementById('final-eval').textContent = evalText;
+        els.finalEval.textContent = evalList.find(e => state.score >= e[0])[1];
+
+        buildReview();
     }
 
-    document.getElementById('ans-input').addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') handleAnswer();
+    function initGame() {
+        clearFeedbackTimer();
+        state.score = CONFIG.startScore;
+        state.idx = 0;
+        state.questions = buildPool();
+        state.wrong = [];
+        state.streak = 0;
+        state.canSubmit = true;
+        state.feedbackPending = false;
+        els.resultView.classList.add('hidden');
+        els.quizView.classList.remove('hidden');
+        showQ();
+    }
+
+    els.submitBtn.addEventListener('click', handleAnswer);
+    els.restartBtn.addEventListener('click', initGame);
+    els.feedback.addEventListener('click', () => {
+        if (state.feedbackPending) next();
+    });
+    els.ansInput.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (state.feedbackPending) next();
+        else handleAnswer();
+    });
+    document.addEventListener('keydown', e => {
+        // 結果畫面按 Enter 重新開始
+        if (e.key === 'Enter' && !els.resultView.classList.contains('hidden')) {
+            initGame();
+        }
     });
 
     initGame();
